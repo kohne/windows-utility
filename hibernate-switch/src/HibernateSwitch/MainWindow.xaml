@@ -1,0 +1,98 @@
+<Window x:Class="HibernateSwitch.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:HibernateSwitch"
+        Title="休止状態の切り替え" Width="500" SizeToContent="Height" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" Style="{StaticResource WindowStyle}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Show" />
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource SubTextBrush}" />
+            <Setter Property="Margin" Value="0,5,20,5" />
+        </Style>
+        <Style x:Key="Value" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,5" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="20">
+        <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                CornerRadius="8" Padding="20,16">
+            <DockPanel>
+                <local:StateSwitch x:Name="Switch" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0"
+                                   IsChecked="{Binding IsOn, Mode=OneWay}" IsEnabled="{Binding CanToggle}"
+                                   ToggleRequested="OnToggleRequested"
+                                   AutomationProperties.Name="休止状態の有効と無効を切り替える" />
+                <StackPanel>
+                    <TextBlock Text="休止状態（hibernate）" Foreground="{StaticResource SubTextBrush}" />
+                    <TextBlock Text="{Binding StatusTitle}" FontSize="24" FontWeight="SemiBold" Margin="0,2,0,2"
+                               TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock Text="{Binding StatusDetail}" TextWrapping="Wrap" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Background="{StaticResource CautionBackBrush}" CornerRadius="6" Padding="14,10" Margin="0,12,0,0"
+                Visibility="{Binding HasReason, Converter={StaticResource Show}}">
+            <StackPanel>
+                <TextBlock Text="Windows が示している理由" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+
+        <Border CornerRadius="6" Padding="14,10" Margin="0,12,0,0"
+                Visibility="{Binding HasMessage, Converter={StaticResource Show}}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{StaticResource InfoBackBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding MessageKind}" Value="Success">
+                            <Setter Property="Background" Value="{StaticResource SuccessBackBrush}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding MessageKind}" Value="Error">
+                            <Setter Property="Background" Value="{StaticResource ImportantBackBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+        </Border>
+
+        <Grid Margin="4,14,4,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition /><RowDefinition /><RowDefinition />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Text="ファイル（hiberfil.sys）" Style="{StaticResource Label}" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding HiberFileText}" Style="{StaticResource Value}" />
+            <TextBlock Grid.Row="1" Text="システム ドライブの空き" Style="{StaticResource Label}" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding FreeSpaceText}" Style="{StaticResource Value}" />
+            <TextBlock Grid.Row="2" Text="高速スタートアップ" Style="{StaticResource Label}" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding FastStartupText}" Style="{StaticResource Value}" />
+        </Grid>
+
+        <DockPanel Margin="0,14,0,0">
+            <Button DockPanel.Dock="Right" Content="再読み込み(_R)" Style="{StaticResource PlainButton}"
+                    IsEnabled="{Binding CanRefresh}" Click="OnRefresh" />
+            <Grid VerticalAlignment="Center" Margin="4,0,12,0">
+                <TextBlock Text="{Binding BusyText}" TextWrapping="Wrap" />
+                <TextBlock Text="切り替えには管理者の許可（UAC）が必要です。" Foreground="{StaticResource SubTextBrush}"
+                           FontSize="12" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                    <Setter Property="Visibility" Value="Hidden" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </DockPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{6AED7BEC-1CF7-48E0-828B-4BC4FCFC9B69}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HibernateSwitch.Core", "src\HibernateSwitch.Core\HibernateSwitch.Core.csproj", "{89D0D5C1-CE86-4960-8A76-8848B0BC6589}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HibernateSwitch", "src\HibernateSwitch\HibernateSwitch.csproj", "{93D5A4CA-9879-4E0E-AF0C-29EAF9731F76}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{77C932A2-0838-4D12-8572-5446192CEB25}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HibernateSwitch.Tests", "tests\HibernateSwitch.Tests\HibernateSwitch.Tests.csproj", "{042B171A-892F-442F-BD72-5B57E68D7231}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HibernateSwitch.UiPreview", "tests\HibernateSwitch.UiPreview\HibernateSwitch.UiPreview.csproj", "{AEED4325-D585-4A16-BBB3-AE013E3CFC48}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{89D0D5C1-CE86-4960-8A76-8848B0BC6589}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89D0D5C1-CE86-4960-8A76-8848B0BC6589}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89D0D5C1-CE86-4960-8A76-8848B0BC6589}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89D0D5C1-CE86-4960-8A76-8848B0BC6589}.Release|Any CPU.Build.0 = Release|Any CPU
+		{93D5A4CA-9879-4E0E-AF0C-29EAF9731F76}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{93D5A4CA-9879-4E0E-AF0C-29EAF9731F76}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{93D5A4CA-9879-4E0E-AF0C-29EAF9731F76}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{93D5A4CA-9879-4E0E-AF0C-29EAF9731F76}.Release|Any CPU.Build.0 = Release|Any CPU
+		{042B171A-892F-442F-BD72-5B57E68D7231}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{042B171A-892F-442F-BD72-5B57E68D7231}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{042B171A-892F-442F-BD72-5B57E68D7231}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{042B171A-892F-442F-BD72-5B57E68D7231}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AEED4325-D585-4A16-BBB3-AE013E3CFC48}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AEED4325-D585-4A16-BBB3-AE013E3CFC48}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AEED4325-D585-4A16-BBB3-AE013E3CFC48}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AEED4325-D585-4A16-BBB3-AE013E3CFC48}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{89D0D5C1-CE86-4960-8A76-8848B0BC6589} = {6AED7BEC-1CF7-48E0-828B-4BC4FCFC9B69}
+		{93D5A4CA-9879-4E0E-AF0C-29EAF9731F76} = {6AED7BEC-1CF7-48E0-828B-4BC4FCFC9B69}
+		{042B171A-892F-442F-BD72-5B57E68D7231} = {77C932A2-0838-4D12-8572-5446192CEB25}
+		{AEED4325-D585-4A16-BBB3-AE013E3CFC48} = {77C932A2-0838-4D12-8572-5446192CEB25}
+	EndGlobalSection
+EndGlobal
