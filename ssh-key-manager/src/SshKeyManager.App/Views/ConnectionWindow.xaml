@@ -1,0 +1,52 @@
+<Window x:Class="SshKeyManager.App.Views.ConnectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner" Width="560" Title="接続設定">
+    <StackPanel Margin="24,18,24,20">
+        <TextBlock x:Name="Heading" Style="{StaticResource H1}" />
+        <TextBlock Style="{StaticResource Sub}" Margin="0,6,0,0" Text="どの接続先にどの鍵を使うかを、~/.ssh/config に書きます。書き換える前の config は控えを残します。" />
+
+        <Label Style="{StaticResource Field}">接続先</Label>
+        <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="ForGitHub" Content="GitHub" Checked="OnServiceChanged" Margin="0,0,26,0" />
+            <RadioButton x:Name="ForBitbucket" Content="Bitbucket" Checked="OnServiceChanged" Margin="0,0,26,0" />
+            <RadioButton x:Name="ForOther" Content="その他（社内の GitHub Enterprise など）" Checked="OnServiceChanged" />
+        </StackPanel>
+        <Grid x:Name="OtherPanel" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="90" />
+                <ColumnDefinition Width="110" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,10,0">
+                <TextBlock Style="{StaticResource Sub}" Text="ホスト名" />
+                <TextBox x:Name="HostBox" TextChanged="OnChanged" AutomationProperties.Name="ホスト名" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                <TextBlock Style="{StaticResource Sub}" Text="ポート" />
+                <TextBox x:Name="PortBox" Text="22" TextChanged="OnChanged" AutomationProperties.Name="ポート" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Style="{StaticResource Sub}" Text="ユーザー名" />
+                <TextBox x:Name="UserBox" Text="git" TextChanged="OnChanged" AutomationProperties.Name="ユーザー名" />
+            </StackPanel>
+        </Grid>
+
+        <Label Style="{StaticResource Field}" Target="{Binding ElementName=KeyBox}">使う鍵</Label>
+        <ComboBox x:Name="KeyBox" SelectionChanged="OnChanged" DisplayMemberPath="Name" />
+
+        <Label Style="{StaticResource Field}" Target="{Binding ElementName=AliasBox}">接続名（URL の git@ と : の間に書く名前）</Label>
+        <TextBox x:Name="AliasBox" TextChanged="OnAliasChanged" />
+        <TextBlock x:Name="AliasNote" Style="{StaticResource Sub}" Margin="0,6,0,0" />
+
+        <CheckBox x:Name="LegacyBox" Margin="0,16,0,0" Click="OnChanged" Content="古い git@bitbucket.org:… の URL も、この設定でつなぐ" />
+        <CheckBox x:Name="Port443Box" Margin="0,10,0,0" Click="OnChanged" Content="443 番ポートを使う（22 番が止められているネットワーク用）" />
+        <CheckBox x:Name="AgentBox" Margin="0,10,0,0" Click="OnChanged" Content="一度使ったら ssh-agent に覚えさせる" />
+
+        <TextBlock x:Name="Problem" Foreground="{StaticResource Danger}" Margin="0,12,0,0" MinHeight="20" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button IsCancel="True" Content="やめる" MinWidth="90" Margin="0,0,10,0" />
+            <Button x:Name="OkButton" IsDefault="True" Content="保存する" MinWidth="110" Click="OnOk" Style="{StaticResource Primary}" />
+        </StackPanel>
+    </StackPanel>
+</Window>

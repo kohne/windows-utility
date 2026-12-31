@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SshKeyManager.App/SshKeyManager.App.csproj" />
+    <Project Path="src/SshKeyManager.Core/SshKeyManager.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AskpassHost/AskpassHost.csproj" />
+    <Project Path="tests/SshKeyManager.Tests/SshKeyManager.Tests.csproj" />
+  </Folder>
+</Solution>

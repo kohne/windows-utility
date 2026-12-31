@@ -1,0 +1,76 @@
+<Window x:Class="SshKeyManager.App.Views.NewKeyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner" Width="600" Title="新しい鍵を作る">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="24,14">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button IsCancel="True" Content="やめる" MinWidth="90" Margin="12,0,10,0" />
+                    <Button x:Name="OkButton" IsDefault="True" Content="鍵を作る" MinWidth="110" Click="OnOk" Style="{StaticResource Primary}" />
+                </StackPanel>
+                <TextBlock x:Name="Problem" Foreground="{StaticResource Danger}" VerticalAlignment="Center" FontSize="13" />
+            </DockPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="24,18,24,20">
+                <TextBlock Style="{StaticResource H1}" Text="新しい鍵を作る" />
+
+                <TextBlock Style="{StaticResource H2}" Text="どこで使いますか" Margin="0,14,0,8" />
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="ForGitHub" Content="GitHub" IsChecked="True" Checked="OnServiceChanged" Margin="0,0,26,0" />
+                    <RadioButton x:Name="ForBitbucket" Content="Bitbucket" Checked="OnServiceChanged" Margin="0,0,26,0" />
+                    <RadioButton x:Name="ForNone" Content="あとで決める" Checked="OnServiceChanged" />
+                </StackPanel>
+
+                <StackPanel x:Name="AccountPanel">
+                    <Label Style="{StaticResource Field}">どのアカウントの鍵ですか</Label>
+                    <RadioButton x:Name="MainAccount" GroupName="account" Checked="OnChanged" />
+                    <RadioButton x:Name="SubAccount" GroupName="account" Checked="OnChanged" Margin="0,8,0,0" />
+                    <StackPanel x:Name="SubPanel" Orientation="Horizontal" Margin="24,8,0,0">
+                        <TextBlock x:Name="SubPrefix" VerticalAlignment="Center" FontFamily="Consolas" />
+                        <TextBox x:Name="SubName" Width="150" Text="work" TextChanged="OnChanged" AutomationProperties.Name="接続名の後ろに付ける名前" />
+                        <TextBlock Style="{StaticResource Sub}" VerticalAlignment="Center" Margin="10,0,0,0" Text="例: work、private" />
+                    </StackPanel>
+                    <RadioButton x:Name="NoConnection" GroupName="account" Checked="OnChanged" Margin="0,8,0,0" Content="config には書かない（自分で設定する）" />
+                    <TextBlock x:Name="AccountNote" Style="{StaticResource Sub}" Margin="0,8,0,0" />
+                </StackPanel>
+
+                <Label Style="{StaticResource Field}" Target="{Binding ElementName=NameBox}">ファイル名</Label>
+                <TextBox x:Name="NameBox" TextChanged="OnNameChanged" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <Label Style="{StaticResource Field}" Target="{Binding ElementName=Pass1}">パスフレーズ（8 文字以上）</Label>
+                        <PasswordBox x:Name="Pass1" PasswordChanged="OnChanged" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <Label Style="{StaticResource Field}" Target="{Binding ElementName=Pass2}">もう一度</Label>
+                        <PasswordBox x:Name="Pass2" PasswordChanged="OnChanged" />
+                    </StackPanel>
+                </Grid>
+                <CheckBox x:Name="NoPass" Content="パスフレーズなしで作る" Margin="0,9,0,0" Click="OnChanged" />
+                <TextBlock x:Name="PassNote" Style="{StaticResource Sub}" Margin="0,4,0,0" />
+
+                <Expander Header="種類とコメント" Margin="0,16,0,0">
+                    <StackPanel>
+                        <Label Style="{StaticResource Field}" Target="{Binding ElementName=TypeBox}">鍵の種類</Label>
+                        <ComboBox x:Name="TypeBox" SelectionChanged="OnServiceChanged">
+                            <ComboBoxItem Content="ECDSA P-384（おすすめ）" />
+                            <ComboBoxItem Content="Ed25519" />
+                            <ComboBoxItem Content="RSA 4096 ビット（古い相手用）" />
+                        </ComboBox>
+                        <TextBlock x:Name="TypeNote" Style="{StaticResource Sub}" Margin="0,6,0,0" />
+                        <Label Style="{StaticResource Field}" Target="{Binding ElementName=CommentBox}">コメント（公開鍵の末尾に付く目印。登録先にも見えます）</Label>
+                        <TextBox x:Name="CommentBox" TextChanged="OnChanged" />
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

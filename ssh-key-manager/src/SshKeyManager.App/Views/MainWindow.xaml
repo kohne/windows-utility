@@ -1,0 +1,258 @@
+<Window x:Class="SshKeyManager.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="clr-namespace:SshKeyManager.Core;assembly=SshKeyManager.Core"
+        Style="{StaticResource AppWindow}" Title="SSH鍵マネージャー"
+        Width="1080" Height="740" MinWidth="860" MinHeight="520" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Show" />
+    </Window.Resources>
+    <Window.InputBindings>
+        <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewKeyCommand}" />
+    </Window.InputBindings>
+    <Grid>
+        <DockPanel>
+            <Border DockPanel.Dock="Top" Style="{StaticResource WarnBox}" CornerRadius="0" Visibility="{Binding IsTrial, Converter={StaticResource Show}}">
+                <TextBlock Foreground="{StaticResource WarnText}">
+                    <Run Text="試用中です。本物の .ssh ではなく、このフォルダーを使っています: " /><Run Text="{Binding FolderText, Mode=OneWay}" />
+                </TextBlock>
+            </Border>
+            <Border DockPanel.Dock="Bottom" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="20,8" MinHeight="38">
+                <TextBlock Text="{Binding Status}" Style="{StaticResource Sub}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+            </Border>
+
+            <TabControl SelectedIndex="{Binding SelectedTab}">
+                <TabItem Header="鍵">
+                    <Grid Margin="20,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5*" MinWidth="320" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="7*" />
+                        </Grid.ColumnDefinitions>
+                        <DockPanel>
+                            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                                <Button Style="{StaticResource Primary}" Command="{Binding NewKeyCommand}" Content="新しい鍵を作る" Margin="0,0,8,0" />
+                                <Button Command="{Binding RefreshCommand}" Content="更新" ToolTip="F5" Margin="0,0,8,0" />
+                                <Button Command="{Binding OpenFolderCommand}" Content="フォルダーを開く" ToolTip="{Binding FolderText}" />
+                            </WrapPanel>
+                            <Border Style="{StaticResource CardBox}">
+                                <Grid>
+                                    <ListBox ItemsSource="{Binding Keys}" SelectedItem="{Binding SelectedKey}" AutomationProperties.Name="鍵の一覧">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Right" Text="要確認" Foreground="{StaticResource WarnText}" FontSize="12.5"
+                                                                   Visibility="{Binding HasWarning, Converter={StaticResource Show}}" />
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding Summary}" Style="{StaticResource Sub}" Margin="0,3,0,0" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <StackPanel VerticalAlignment="Center" Margin="24" Visibility="{Binding HasNoKeys, Converter={StaticResource Show}}">
+                                        <TextBlock Text="まだ鍵がありません" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                        <TextBlock Style="{StaticResource Sub}" TextAlignment="Center" Margin="0,6,0,0" Text="「新しい鍵を作る」から、GitHub や Bitbucket で使う鍵を作れます。" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DockPanel>
+
+                        <Border Grid.Column="2" Style="{StaticResource CardBox}" Visibility="{Binding HasSelectedKey, Converter={StaticResource Show}}">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                                <StackPanel Margin="22,18">
+                                    <TextBlock Text="{Binding SelectedKey.Name}" Style="{StaticResource H1}" />
+
+                                    <Border Style="{StaticResource WarnBox}" Margin="0,12,0,0" Visibility="{Binding SelectedKey.HasWarning, Converter={StaticResource Show}}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding SelectedKey.Warning}" Foreground="{StaticResource WarnText}" />
+                                            <WrapPanel>
+                                                <Button Command="{Binding FixPermissionCommand}" Content="アクセス権を直す" Margin="0,8,8,0" Visibility="{Binding SelectedKey.IsTooOpen, Converter={StaticResource Show}}" />
+                                                <Button Command="{Binding RestorePublicCommand}" Content="公開鍵を作り直す" Margin="0,8,0,0" Visibility="{Binding SelectedKey.NeedsPublicFile, Converter={StaticResource Show}}" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Grid Margin="0,14,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Style="{StaticResource Sub}" Text="種類" Margin="0,3" />
+                                        <TextBlock Grid.Row="0" Grid.Column="1" Margin="0,3"><Run Text="{Binding SelectedKey.Type, Mode=OneWay}" />（<Run Text="{Binding SelectedKey.Protection, Mode=OneWay}" />）</TextBlock>
+                                        <TextBlock Grid.Row="1" Style="{StaticResource Sub}" Text="コメント" Margin="0,3" />
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedKey.Comment}" Margin="0,3" />
+                                        <TextBlock Grid.Row="2" Style="{StaticResource Sub}" Text="指紋" Margin="0,3" />
+                                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SelectedKey.Fingerprint, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0" Margin="-2,3,0,3" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" AutomationProperties.Name="指紋" />
+                                        <TextBlock Grid.Row="3" Style="{StaticResource Sub}" Text="接続設定" Margin="0,3" />
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedKey.Connections}" Margin="0,3" />
+                                        <TextBlock Grid.Row="4" Style="{StaticResource Sub}" Text="ssh-agent" Margin="0,3" />
+                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedKey.Agent}" Margin="0,3" />
+                                        <TextBlock Grid.Row="5" Style="{StaticResource Sub}" Text="更新日時" Margin="0,3" />
+                                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedKey.UpdatedAt}" Margin="0,3" />
+                                    </Grid>
+
+                                    <DockPanel Margin="0,18,0,8">
+                                        <Button DockPanel.Dock="Right" Command="{Binding CopyPublicCommand}" Content="公開鍵をコピー" />
+                                        <TextBlock Text="公開鍵（登録するのはこちら）" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <TextBox Style="{StaticResource Code}" Text="{Binding SelectedKey.PublicLine, Mode=OneWay}" MaxHeight="92" AutomationProperties.Name="公開鍵" />
+
+                                    <Grid Margin="0,14,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <Button Command="{Binding RegisterCommand}" CommandParameter="{Binding GitHub}" Content="コピーして GitHub に登録" />
+                                            <Button Command="{Binding TestKeyCommand}" CommandParameter="{Binding GitHub}" Content="GitHub につないで試す" Margin="0,8,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <Button Command="{Binding RegisterCommand}" CommandParameter="{Binding Bitbucket}" Content="コピーして Bitbucket に登録" />
+                                            <Button Command="{Binding TestKeyCommand}" CommandParameter="{Binding Bitbucket}" Content="Bitbucket につないで試す" Margin="0,8,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Style="{StaticResource H2}" Text="鍵の管理" />
+                                    <WrapPanel Margin="0,0,0,-8">
+                                        <Button Command="{Binding AddConnectionForKeyCommand}" Content="接続設定を追加…" Margin="0,0,8,8" />
+                                        <Button Command="{Binding PassphraseCommand}" Content="{Binding SelectedKey.PassphraseButton}" Margin="0,0,8,8" />
+                                        <Button Command="{Binding AgentCommand}" Content="{Binding SelectedKey.AgentButton}" Margin="0,0,8,8" />
+                                        <Button Command="{Binding DeleteKeyCommand}" Style="{StaticResource DangerButton}" Content="削除…" Margin="0,0,0,8" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="接続設定">
+                    <DockPanel Margin="20,16">
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <Button Style="{StaticResource Primary}" Command="{Binding AddConnectionCommand}" Content="接続設定を追加" Margin="0,0,8,0" />
+                            <Button Command="{Binding OpenConfigCommand}" Content="config をメモ帳で開く" />
+                        </WrapPanel>
+                        <Border DockPanel.Dock="Bottom" Style="{StaticResource CardBox}" Margin="0,14,0,0" Visibility="{Binding HasSelectedConnection, Converter={StaticResource Show}}">
+                            <StackPanel Margin="20,16">
+                                <TextBlock Text="{Binding SelectedConnection.Names}" Style="{StaticResource H1}" />
+                                <TextBlock Style="{StaticResource Sub}" Margin="0,4,0,0" Text="{Binding SelectedConnection.Origin}" />
+                                <StackPanel Visibility="{Binding SelectedConnection.CanUse, Converter={StaticResource Show}}">
+                                    <TextBlock Style="{StaticResource H2}" Text="新しく clone するとき" Margin="0,14,0,6" />
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="コピー" Command="{Binding CopyTextCommand}" CommandParameter="{Binding SelectedConnection.CloneCommand}" Margin="8,0,0,0" />
+                                        <TextBox Style="{StaticResource Code}" Text="{Binding SelectedConnection.CloneCommand, Mode=OneWay}" AutomationProperties.Name="clone のコマンド" />
+                                    </DockPanel>
+                                    <TextBlock Style="{StaticResource H2}" Text="今あるリポジトリの向き先を変えるとき" Margin="0,12,0,6" />
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="コピー" Command="{Binding CopyTextCommand}" CommandParameter="{Binding SelectedConnection.SwitchCommand}" Margin="8,0,0,0" />
+                                        <TextBox Style="{StaticResource Code}" Text="{Binding SelectedConnection.SwitchCommand, Mode=OneWay}" AutomationProperties.Name="向き先を変えるコマンド" />
+                                    </DockPanel>
+                                </StackPanel>
+                                <WrapPanel Margin="0,16,0,0">
+                                    <Button Command="{Binding TestConnectionCommand}" Content="つないで試す" Margin="0,0,8,0" />
+                                    <Button Command="{Binding EditConnectionCommand}" Content="編集…" Margin="0,0,8,0" />
+                                    <Button Command="{Binding DeleteConnectionCommand}" Style="{StaticResource DangerButton}" Content="消す…" Margin="0,0,12,0" />
+                                    <TextBlock Style="{StaticResource Sub}" VerticalAlignment="Center" Text="手書きの設定は、ここでは変えません。"
+                                               Visibility="{Binding SelectedConnection.IsHandwritten, Converter={StaticResource Show}}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBox}">
+                            <Grid>
+                                <ListBox ItemsSource="{Binding Connections}" SelectedItem="{Binding SelectedConnection}" AutomationProperties.Name="接続設定の一覧">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                            <Setter Property="AutomationProperties.Name" Value="{Binding Names}" />
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Origin}" Style="{StaticResource Sub}" VerticalAlignment="Center" />
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Names}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding Summary}" Style="{StaticResource Sub}" Margin="0,3,0,0" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <StackPanel VerticalAlignment="Center" Margin="24" Visibility="{Binding HasNoConnections, Converter={StaticResource Show}}">
+                                    <TextBlock Text="まだ接続設定がありません" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                    <TextBlock Style="{StaticResource Sub}" TextAlignment="Center" Margin="0,6,0,0" Text="どの接続先でどの鍵を使うかを決めておくと、アカウントごとに鍵を使い分けられます。" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DockPanel>
+                </TabItem>
+
+                <TabItem Header="環境チェック">
+                    <DockPanel Margin="20,16">
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <Button Command="{Binding RefreshCommand}" Content="もう一度調べる" />
+                        </WrapPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <ItemsControl ItemsSource="{Binding Checks}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource CardBox}" Margin="0,0,0,10" Padding="18,14">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="80" />
+                                                    <ColumnDefinition />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Mark}" FontSize="13">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{StaticResource TextSub}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Level}" Value="{x:Static core:CheckLevel.Ok}">
+                                                                    <Setter Property="Foreground" Value="{StaticResource OkText}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Level}" Value="{x:Static core:CheckLevel.Warning}">
+                                                                    <Setter Property="Foreground" Value="{StaticResource Danger}" />
+                                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding Message}" Margin="0,5,0,0" LineHeight="21" />
+                                                    <Button HorizontalAlignment="Left" Margin="0,10,0,0" Content="{Binding ActionText}"
+                                                            Visibility="{Binding HasAction, Converter={StaticResource Show}}"
+                                                            Command="{Binding DataContext.CheckActionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
+        </DockPanel>
+
+        <Border Background="#66FFFFFF" Visibility="{Binding ShowBusy, Converter={StaticResource Show}}">
+            <Border Style="{StaticResource CardBox}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28,20" MinWidth="320">
+                <StackPanel>
+                    <TextBlock Text="{Binding BusyText}" HorizontalAlignment="Center" />
+                    <ProgressBar IsIndeterminate="True" Height="4" Margin="0,14" />
+                    <Button Command="{Binding CancelCommand}" Content="中止" HorizontalAlignment="Center" MinWidth="90" />
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>SshKeyManager.App</RootNamespace>
+    <AssemblyName>SshKeyManager</AssemblyName>
+    <Product>SSH鍵マネージャー</Product>
+    <AssemblyTitle>SSH鍵マネージャー</AssemblyTitle>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
+    <StartupObject>SshKeyManager.App.Program</StartupObject>
+    <NeutralLanguage>ja</NeutralLanguage>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SshKeyManager.Core/SshKeyManager.Core.csproj" />
+    <Resource Include="Assets/app.ico" />
+  </ItemGroup>
+</Project>
