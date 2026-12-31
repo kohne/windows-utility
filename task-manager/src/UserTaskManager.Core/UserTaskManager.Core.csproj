@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Win32 の呼び出しと、画面に依存しない処理（CPU 使用率の計算・一覧の差分更新）をまとめたライブラリ。
+    net8.0 にしているのは、画面に依存しない部分のテストを Windows 以外でも動かせるようにするため。
+    Win32 を呼ぶクラスには [SupportedOSPlatform("windows")] を付けている。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="UserTaskManager.Core.Tests" />
+  </ItemGroup>
+
+</Project>

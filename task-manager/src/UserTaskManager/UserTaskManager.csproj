@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>UserTaskManager</RootNamespace>
+    <AssemblyName>UserTaskManager</AssemblyName>
+    <Product>マイ タスクマネージャー</Product>
+    <Version>0.2.0</Version>
+    <!-- requestedExecutionLevel=asInvoker（昇格を求めない）を書いたマニフェスト -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- exe のアイコン（エクスプローラー・スタートメニューなどに出る）。作り方は tools/make_icon.py -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- Windows 以外（Linux の CI など）でもビルドだけはできるようにする。Windows では影響なし。 -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ウィンドウの左上とタスクバーに出すアイコン（MainWindow.xaml の Icon から参照） -->
+    <Resource Include="Assets\app.ico" />
+    <None Include="Assets\app-512.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\UserTaskManager.Core\UserTaskManager.Core.csproj" />
+  </ItemGroup>
+
+</Project>

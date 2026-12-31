@@ -1,0 +1,174 @@
+<Window x:Class="UserTaskManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:UserTaskManager.Converters"
+        xmlns:ctl="clr-namespace:UserTaskManager.Controls"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/app.ico"
+        Topmost="{Binding IsTopmost}"
+        Width="980" Height="640" MinWidth="640" MinHeight="360"
+        FontFamily="Yu Gothic UI, Meiryo UI, Segoe UI"
+        FontSize="13"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <conv:MegabytesConverter x:Key="Megabytes" />
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <conv:BindingProxy x:Key="Proxy" Data="{Binding}" />
+
+        <Style x:Key="RightAligned" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+    </Window.Resources>
+
+    <Window.InputBindings>
+        <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
+        <KeyBinding Key="F" Modifiers="Control" Command="{x:Static ApplicationCommands.Find}" />
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="ApplicationCommands.Find" Executed="OnFind" />
+    </Window.CommandBindings>
+
+    <DockPanel Margin="10">
+
+        <!-- 上: 検索・表示の切り替え・更新間隔 -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" LastChildFill="False">
+            <TextBlock Text="検索" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <TextBox x:Name="SearchBox" Width="220" VerticalContentAlignment="Center" Padding="3,2"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="名前・パス・PID で絞り込み（Ctrl+F）" />
+            <CheckBox Content="すべてのユーザーを表示" Margin="16,0,0,0" VerticalAlignment="Center"
+                      IsChecked="{Binding ShowAllUsers}"
+                      ToolTip="ほかのユーザーやシステムのプロセスも表示します（終了はできません）" />
+            <CheckBox Content="グラフを表示" Margin="16,0,0,0" VerticalAlignment="Center"
+                      IsChecked="{Binding ShowGraphs}" />
+            <CheckBox Content="最前面に表示" Margin="16,0,0,0" VerticalAlignment="Center"
+                      IsChecked="{Binding IsTopmost}"
+                      ToolTip="チェック中は、このウィンドウをほかのウィンドウより手前に表示します" />
+
+            <Button DockPanel.Dock="Right" Content="今すぐ更新" Padding="12,3" Margin="8,0,0,0"
+                    Command="{Binding RefreshCommand}" ToolTip="F5" />
+            <ComboBox DockPanel.Dock="Right" Width="90" VerticalContentAlignment="Center"
+                      ItemsSource="{Binding RefreshIntervals}"
+                      SelectedItem="{Binding SelectedInterval}"
+                      DisplayMemberPath="Label" />
+            <TextBlock DockPanel.Dock="Right" Text="更新間隔" VerticalAlignment="Center" Margin="0,0,6,0" />
+        </DockPanel>
+
+        <!-- 上: CPU とメモリの簡易グラフ（面 = PC 全体、線 = 選択中のプロセス） -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,8"
+              Visibility="{Binding ShowGraphs, Converter={StaticResource BoolToVisibility}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Text="{Binding CpuLegend}" TextTrimming="CharacterEllipsis" Margin="0,0,0,3" />
+                <TextBlock DockPanel.Dock="Bottom" FontSize="11" Foreground="Gray" Margin="0,2,0,0">
+                    <Run Text="■" Foreground="#FF3B82F6" /> PC 全体　<Run Text="━" Foreground="#FFF59E0B" /> 選択中のプロセス　（右端が最新、直近 60 回の更新）
+                </TextBlock>
+                <ctl:MiniChart Height="80"
+                               AreaValues="{Binding SystemCpuPoints}" LineValues="{Binding SelectedCpuPoints}"
+                               AreaMaximum="100" LineMaximum="100" Capacity="{Binding HistoryLength}"
+                               AreaBrush="#FF3B82F6" LineBrush="#FFF59E0B" />
+            </DockPanel>
+
+            <DockPanel Grid.Column="2">
+                <TextBlock DockPanel.Dock="Top" Text="{Binding MemoryLegend}" TextTrimming="CharacterEllipsis" Margin="0,0,0,3"
+                           ToolTip="{Binding MemoryLegend}" />
+                <TextBlock DockPanel.Dock="Bottom" FontSize="11" Foreground="Gray" Margin="0,2,0,0">
+                    <Run Text="■" Foreground="#FF8B5CF6" /> PC 全体（使用率）　<Run Text="━" Foreground="#FFF59E0B" /> 選択中のプロセス（自動目盛り）
+                </TextBlock>
+                <ctl:MiniChart Height="80"
+                               AreaValues="{Binding SystemMemoryPoints}" LineValues="{Binding SelectedMemoryPoints}"
+                               AreaMaximum="100" Capacity="{Binding HistoryLength}"
+                               AreaBrush="#FF8B5CF6" LineBrush="#FFF59E0B" />
+            </DockPanel>
+        </Grid>
+
+        <!-- 下: ボタンと集計 -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" LastChildFill="True">
+            <Button DockPanel.Dock="Right" Content="強制終了" Padding="16,4" Margin="8,0,0,0"
+                    Command="{Binding TerminateCommand}"
+                    ToolTip="選んだプロセスをすぐに終了します（Delete キー）。保存していない内容は失われます。" />
+            <Button DockPanel.Dock="Right" Content="ウィンドウを閉じる" Padding="12,4"
+                    Command="{Binding CloseWindowCommand}"
+                    ToolTip="アプリに「閉じる」を送ります。保存の確認が出るので、こちらのほうが安全です。" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding LastUpdated}" Foreground="Gray" FontSize="11" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- 中央: 一覧 -->
+        <DataGrid x:Name="ProcessGrid"
+                  ItemsSource="{Binding ProcessesView}"
+                  SelectedItem="{Binding SelectedProcess}"
+                  AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectionMode="Single" SelectionUnit="FullRow"
+                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
+                  HeadersVisibility="Column" GridLinesVisibility="None"
+                  RowHeight="24" AlternatingRowBackground="#FFF7F7F7"
+                  EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                  VirtualizingPanel.VirtualizationMode="Recycling"
+                  PreviewMouseRightButtonDown="OnGridPreviewMouseRightButtonDown"
+                  MouseDoubleClick="OnGridMouseDoubleClick">
+
+            <DataGrid.InputBindings>
+                <KeyBinding Key="Delete" Command="{Binding TerminateCommand}" />
+            </DataGrid.InputBindings>
+
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Setter Property="ToolTip" Value="{Binding StatusDetail}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding CanTerminate}" Value="False">
+                            <Setter Property="Foreground" Value="#FF808080" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="ウィンドウを閉じる" Command="{Binding CloseWindowCommand}" />
+                    <MenuItem Header="強制終了" Command="{Binding TerminateCommand}" InputGestureText="Delete" />
+                    <Separator />
+                    <MenuItem Header="ファイルの場所を開く" Command="{Binding OpenFileLocationCommand}" />
+                    <MenuItem Header="パスをコピー" Command="{Binding CopyPathCommand}" />
+                    <Separator />
+                    <MenuItem Header="今すぐ更新" Command="{Binding RefreshCommand}" InputGestureText="F5" />
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="名前" Binding="{Binding Name}" Width="200" SortDirection="Ascending" />
+                <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="70"
+                                    ElementStyle="{StaticResource RightAligned}" />
+                <DataGridTextColumn Header="状態" Binding="{Binding StatusText}" Width="130" />
+                <DataGridTextColumn Header="CPU" Binding="{Binding CpuPercent, StringFormat={}{0:0.0} %}" Width="70"
+                                    SortMemberPath="CpuPercent" ElementStyle="{StaticResource RightAligned}" />
+                <DataGridTextColumn Header="メモリ" Width="95"
+                                    Binding="{Binding PrivateMB, Converter={StaticResource Megabytes}}"
+                                    SortMemberPath="PrivateMB" ElementStyle="{StaticResource RightAligned}">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="ToolTip" Value="プライベート（コミット）メモリ" />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="ワーキングセット" Width="110"
+                                    Binding="{Binding WorkingSetMB, Converter={StaticResource Megabytes}}"
+                                    SortMemberPath="WorkingSetMB" ElementStyle="{StaticResource RightAligned}" />
+                <DataGridTextColumn Header="開始時刻" Binding="{Binding StartTime, StringFormat={}{0:MM/dd HH:mm:ss}}"
+                                    SortMemberPath="StartTime" Width="110" />
+                <DataGridTextColumn Header="ユーザー" Binding="{Binding OwnerName}" Width="150"
+                                    Visibility="{Binding Data.ShowAllUsers, Source={StaticResource Proxy}, Converter={StaticResource BoolToVisibility}}" />
+                <DataGridTextColumn Header="パス" Binding="{Binding Path}" Width="*" MinWidth="200" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>
