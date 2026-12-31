@@ -1,0 +1,141 @@
+<Window x:Class="AppDataLinkTool.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:AppDataLinkTool.ViewModels"
+        Title="AppData リンク管理" Width="1100" Height="720" MinWidth="820" MinHeight="520"
+        WindowStartupLocation="CenterScreen" FontFamily="Yu Gothic UI, Meiryo UI, Segoe UI" FontSize="13"
+        Loaded="OnLoaded" Closing="OnClosing">
+  <Grid Margin="12">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />  <!-- 区分 -->
+      <RowDefinition Height="Auto" />  <!-- 移動先・設定 -->
+      <RowDefinition Height="Auto" />  <!-- 後始末の案内 -->
+      <RowDefinition Height="*" />     <!-- 一覧 -->
+      <RowDefinition Height="Auto" />  <!-- 選択中・ボタン -->
+      <RowDefinition Height="Auto" />  <!-- 進捗 -->
+      <RowDefinition Height="110" />   <!-- ログ -->
+    </Grid.RowDefinitions>
+
+    <!-- 一覧の元の選択 -->
+    <DockPanel Grid.Row="0" Margin="0,0,0,8">
+      <Button DockPanel.Dock="Right" Content="再読み込み" Command="{Binding RefreshCommand}" />
+      <Button DockPanel.Dock="Right" Content="フォルダを選ぶ…" Command="{Binding PickRootCommand}"
+              ToolTip="AppData 以外のフォルダを選ぶと、その直下のフォルダを一覧にします" />
+      <ItemsControl ItemsSource="{Binding Roots}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:ListRootOption}">
+            <RadioButton Style="{StaticResource CategoryButton}" GroupName="root" Content="{Binding Label}"
+                         ToolTip="{Binding Path}" IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock VerticalAlignment="Center" Margin="12,0" Foreground="Gray"
+                 Text="{Binding SelectedRoot.Path}" TextTrimming="CharacterEllipsis" />
+    </DockPanel>
+
+    <!-- 移動先と設定 -->
+    <Border Grid.Row="1" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" BorderBrush="#DDD" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,8">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="移動先の基準フォルダ" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding DestinationBase, UpdateSourceTrigger=LostFocus}" VerticalContentAlignment="Center" MinHeight="26" />
+        <Button Grid.Row="0" Grid.Column="2" Content="参照…" Command="{Binding BrowseCommand}" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4,0,0" Foreground="Gray" Text="{Binding DestinationPreview}" TextTrimming="CharacterEllipsis" />
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="リンクの種類" VerticalAlignment="Center" Margin="0,8,8,0" />
+        <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,8,0,0">
+          <ComboBox ItemsSource="{Binding LinkTypes}" SelectedItem="{Binding SelectedLinkType}" DisplayMemberPath="Label" MinWidth="320" />
+          <CheckBox Content="SHA-256 で中身まで照合する（時間がかかります）" IsChecked="{Binding VerifyWithHash}" VerticalAlignment="Center" Margin="16,0,0,0" />
+          <CheckBox Content="リンク解除後も移動先のデータを残す" IsChecked="{Binding KeepTargetOnUnlink}" VerticalAlignment="Center" Margin="16,0,0,0" />
+        </StackPanel>
+        <DockPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,6,0,0">
+          <TextBlock DockPanel.Dock="Right" Text="{Binding TotalLinkedText}" Foreground="Gray" />
+          <TextBlock Text="{Binding FreeSpaceText}" />
+        </DockPanel>
+      </Grid>
+    </Border>
+
+    <!-- 後始末の案内 -->
+    <Border Grid.Row="2" Background="#FFF4E5" BorderBrush="#F0B357" BorderThickness="1" CornerRadius="4" Padding="10,6" Margin="0,0,0,8"
+            Visibility="{Binding HasPendingJournal, Converter={StaticResource BoolToVis}}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="後始末する" Command="{Binding RecoverCommand}" />
+        <TextBlock VerticalAlignment="Center" TextWrapping="Wrap"
+                   Text="前回の処理が途中で止まっています。後始末が済むまで、新しいリンクの作成と解除はできません。" />
+      </DockPanel>
+    </Border>
+
+    <!-- 一覧 -->
+    <DataGrid Grid.Row="3" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder}"
+              AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+              HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#EEE"
+              CanUserResizeRows="False" RowHeight="26" MouseDoubleClick="OnGridDoubleClick">
+      <DataGrid.RowStyle>
+        <Style TargetType="DataGridRow">
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding StateKey}" Value="Protected">
+              <Setter Property="Foreground" Value="#999" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding StateKey}" Value="Link">
+              <Setter Property="Background" Value="#EAF4FF" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding StateKey}" Value="Broken">
+              <Setter Property="Background" Value="#FDECEC" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </DataGrid.RowStyle>
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="フォルダ名" Binding="{Binding Name}" Width="220" />
+        <DataGridTextColumn Header="状態" Binding="{Binding StateText}" Width="170" />
+        <DataGridTextColumn Header="サイズ" Binding="{Binding SizeText}" SortMemberPath="SizeSortKey" Width="100">
+          <DataGridTextColumn.ElementStyle>
+            <Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right" /></Style>
+          </DataGridTextColumn.ElementStyle>
+        </DataGridTextColumn>
+        <DataGridTextColumn Header="更新日時" Binding="{Binding LastWriteTime, StringFormat=yyyy/MM/dd HH:mm}" Width="130" />
+        <DataGridTextColumn Header="リンク先" Binding="{Binding LinkTarget}" Width="*" />
+        <DataGridTextColumn Header="備考" Binding="{Binding Note}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <!-- 選択中とボタン -->
+    <DockPanel Grid.Row="4" Margin="0,8,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Content="フォルダを開く" Command="{Binding OpenFolderCommand}" />
+        <Button Content="移動先を開く" Command="{Binding OpenTargetCommand}" />
+        <Button Content="リンク作成" Command="{Binding CreateLinkCommand}" FontWeight="SemiBold" MinWidth="110" />
+        <Button Content="リンク解除" Command="{Binding UnlinkCommand}" MinWidth="110" />
+      </StackPanel>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="{Binding SelectionText}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding SymlinkWarning}" Foreground="#C0392B" TextWrapping="Wrap" />
+      </StackPanel>
+    </DockPanel>
+
+    <!-- 進捗 -->
+    <DockPanel Grid.Row="5" Margin="0,8,0,8">
+      <Button DockPanel.Dock="Right" Content="キャンセル" Command="{Binding CancelCommand}" />
+      <ProgressBar DockPanel.Dock="Right" Width="260" Height="16" Margin="8,0"
+                   Value="{Binding ProgressValue, Mode=OneWay}" IsIndeterminate="{Binding ProgressIndeterminate}"
+                   Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+      <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </DockPanel>
+
+    <!-- ログ -->
+    <ListBox Grid.Row="6" ItemsSource="{Binding Log}" FontFamily="Consolas, BIZ UDGothic, MS Gothic" FontSize="12" />
+  </Grid>
+</Window>
